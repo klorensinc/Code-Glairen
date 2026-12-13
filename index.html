@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glairen Code — Web AI Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>Glairen Code</h1>
+      </div>
+      <div class="controls">
+        <button id="toggle-settings" class="btn">⚙️ API / Model</button>
+        <button id="clear-chat" class="btn btn-danger">Təmizlə</button>
+      </div>
+    </header>
+
+    <section id="settings-panel" class="settings-panel hidden">
+      <div class="field">
+        <label>API Base URL (OpenAI Uyğun)</label>
+        <input type="text" id="api-url" placeholder="https://api.openai.com/v1" />
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input type="password" id="api-key" placeholder="sk-..." />
+      </div>
+      <div class="field">
+        <label>Model Adı</label>
+        <input type="text" id="model-name" placeholder="gpt-4o-mini və ya pulsuz model adı" />
+      </div>
+      <button id="save-settings" class="btn btn-primary">Yadda Saxla</button>
+    </section>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <h3>📁 Virtual Fayllar</h3>
+        <ul id="file-list"></ul>
+      </aside>
+
+      <main class="terminal-wrapper">
+        <div id="terminal-output" class="terminal-output">
+          <div class="msg system">
+            <strong>Glairen Code v1.0</strong> hazırdır. <br />
+            Yuxarıdan API ayarlarını daxil et və ya <code>/help</code> yaz.
+          </div>
+        </div>
+
+        <form id="prompt-form" class="prompt-bar">
+          <span class="prompt-symbol">❯</span>
+          <input
+            type="text"
+            id="prompt-input"
+            placeholder="Əmr yaz (məs: index.html yarat, fayllara bax, saytdan məlumat çək)..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Göndər</button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
