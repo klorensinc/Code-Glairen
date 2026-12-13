@@ -1,10 +1,15 @@
 import { fsTools } from "./fsTools.js";
 import { webTools } from "./webTools.js";
+import { previewTools } from "./previewTools.js";
+import { imageTools } from "./imageTools.js";
 
-const allTools = [...fsTools, ...webTools];
+const allTools = [...fsTools, ...webTools, ...previewTools, ...imageTools];
+
+// `available` funksiyası olan tool-lar yalnız şərt ödənəndə modelə göstərilir.
+const isAvailable = (t) => (typeof t.available === "function" ? t.available() : true);
 
 export function getToolDefinitions() {
-  return allTools.map((t) => t.definition);
+  return allTools.filter(isAvailable).map((t) => t.definition);
 }
 
 export async function runTool(name, args) {

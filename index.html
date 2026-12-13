@@ -32,6 +32,10 @@
         <label for="model-name">Model Adı</label>
         <input type="text" id="model-name" placeholder="gpt-4o-mini və ya pulsuz model adı" autocomplete="off" spellcheck="false" />
       </div>
+      <div class="field">
+        <label for="image-model">Şəkil Modeli (istəyə bağlı, AI şəkil generasiyası üçün)</label>
+        <input type="text" id="image-model" placeholder="məs: gpt-image-1 — boş qalsa söndürülür" autocomplete="off" spellcheck="false" />
+      </div>
       <button id="save-settings" class="btn btn-primary">Yadda Saxla</button>
     </section>
 
@@ -44,7 +48,7 @@
       <main class="terminal-wrapper">
         <div id="terminal-output" class="terminal-output">
           <div class="msg system">
-            <strong>Glairen Code v1.1</strong> hazırdır. <br />
+            <strong>Glairen Code v1.2</strong> hazırdır. <br />
             Yuxarıdan API ayarlarını daxil et və ya <code>/help</code> yaz.
           </div>
         </div>
@@ -63,6 +67,23 @@
       </main>
     </div>
   </div>
+
+  <section id="preview-panel" class="preview-panel hidden" aria-label="Önbaxış">
+    <div class="preview-bar">
+      <strong id="preview-title"></strong>
+      <div class="preview-actions">
+        <label id="record-seconds-wrap" class="hidden">Müddət
+          <input type="number" id="record-seconds" min="1" max="60" value="5" /> s
+        </label>
+        <button id="preview-record" class="btn btn-primary hidden">⏺ Video yaz</button>
+        <button id="preview-png" class="btn hidden">🖼️ PNG</button>
+        <button id="preview-download" class="btn">⬇️ Faylı yüklə</button>
+        <button id="preview-close" class="btn">✕ Bağla</button>
+      </div>
+      <span id="preview-status"></span>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts" title="Önbaxış"></iframe>
+  </section>
 
   <script type="module" src="app.js"></script>
 </body>

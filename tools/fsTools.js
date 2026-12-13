@@ -12,6 +12,13 @@ export function getVFS() {
   }
 }
 
+// Fayl məzmununu qaytarır, fayl yoxdursa null.
+export function getFile(filename) {
+  const name = cleanName(filename);
+  const vfs = getVFS();
+  return name && hasOwn(vfs, name) ? vfs[name] : null;
+}
+
 function saveVFS(vfs) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(vfs));
   window.dispatchEvent(new Event("vfs-updated"));
