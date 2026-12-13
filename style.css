@@ -52,6 +52,7 @@ body {
 
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-danger { color: var(--red); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .settings-panel {
   background: var(--panel);
@@ -143,6 +144,7 @@ body {
   font-size: 0.9rem;
   outline: none;
 }
+.prompt-bar input:disabled { opacity: 0.6; }
 
 @media (max-width: 680px) {
   .workspace { flex-direction: column; }

@@ -4,24 +4,45 @@ const SYSTEM_PROMPT = `Sən Glairen Code adlı terminal tipli AI proqramlaşdır
 İstifadəçinin tapşırıqlarını yerinə yetirmək üçün sənə verilən tool-lardan (fayl yaratma, oxuma, silmə, web fetch) istifadə et.
 Qısa, aydın və texniki dəqiqliklə cavab ver.`;
 
+const MAX_STEPS = 8;
+
+function parseArgs(raw) {
+  if (!raw) return { ok: true, value: {} };
+  try {
+    const value = JSON.parse(raw);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      return { ok: false, error: "arqumentlər JSON obyekti olmalıdır" };
+    }
+    return { ok: true, value };
+  } catch (err) {
+    return { ok: false, error: `arqumentləri oxumaq olmadı (${err.message})` };
+  }
+}
+
 export async function runAgentLoop({ messages, config, onLog }) {
   const conversation = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
   const tools = getToolDefinitions();
+  const endpoint = `${config.apiUrl.replace(/\/+$/, "")}/chat/completions`;
 
-  for (let step = 0; step < 8; step++) {
-    const response = await fetch(`${config.apiUrl.replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${config.apiKey}`
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages: conversation,
-        tools,
-        tool_choice: "auto"
-      })
-    });
+  for (let step = 0; step < MAX_STEPS; step++) {
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${config.apiKey}`
+        },
+        body: JSON.stringify({
+          model: config.model,
+          messages: conversation,
+          tools,
+          tool_choice: "auto"
+        })
+      });
+    } catch (err) {
+      throw new Error(`API-yə qoşulmaq olmadı (ünvan və ya CORS yoxlanmalıdır): ${err.message}`);
+    }
 
     if (!response.ok) {
       const errText = await response.text();
@@ -29,18 +50,28 @@ export async function runAgentLoop({ messages, config, onLog }) {
     }
 
     const data = await response.json();
-    const message = data.choices[0].message;
+    const message = data?.choices?.[0]?.message;
+    if (!message) {
+      throw new Error(`API gözlənilməz cavab qaytardı: ${JSON.stringify(data).slice(0, 300)}`);
+    }
     conversation.push(message);
 
     if (message.tool_calls && message.tool_calls.length > 0) {
       for (const call of message.tool_calls) {
-        const fnName = call.function.name;
-        const fnArgs = JSON.parse(call.function.arguments || "{}");
+        const fnName = call.function?.name;
+        const parsed = parseArgs(call.function?.arguments);
 
-        onLog("tool", `⚙️ Tool işə düşdü: ${fnName}(${JSON.stringify(fnArgs)})`);
-        const result = await runTool(fnName, fnArgs);
+        let result;
+        if (parsed.ok) {
+          onLog("tool", `⚙️ Tool işə düşdü: ${fnName}(${JSON.stringify(parsed.value)})`);
+          result = await runTool(fnName, parsed.value);
+        } else {
+          onLog("tool", `⚙️ Tool çağırışı uğursuz: ${fnName} — ${parsed.error}`);
+          result = `Xəta: ${parsed.error}`;
+        }
         onLog("tool", `↳ Nəticə: ${String(result).slice(0, 200)}`);
 
+        // Hər tool_call üçün mütləq cavab qaytarılmalıdır, əks halda API xəta verir.
         conversation.push({
           role: "tool",
           tool_call_id: call.id,

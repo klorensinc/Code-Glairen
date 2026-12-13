@@ -1,12 +1,27 @@
 const STORAGE_KEY = "glairen_vfs_files";
 
-function getVFS() {
-  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+// Virtual fayl sistemini oxuyur. localStorage xarab/əlçatmaz olsa boş obyekt qaytarır.
+export function getVFS() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
 }
 
 function saveVFS(vfs) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(vfs));
   window.dispatchEvent(new Event("vfs-updated"));
+}
+
+function cleanName(filename) {
+  if (typeof filename !== "string") return null;
+  const name = filename.trim();
+  if (!name || name === "__proto__") return null;
+  return name;
 }
 
 export const fsTools = [
@@ -41,10 +56,24 @@ export const fsTools = [
       }
     },
     execute: async ({ filename, content }) => {
+      const name = cleanName(filename);
+      if (!name) return "Xəta: 'filename' boş və ya yanlışdır.";
+
+      const text =
+        typeof content === "string"
+          ? content
+          : content == null
+            ? ""
+            : JSON.stringify(content, null, 2);
+
       const vfs = getVFS();
-      vfs[filename] = content;
-      saveVFS(vfs);
-      return `Uğurla yazıldı: ${filename} (${content.length} simvol)`;
+      vfs[name] = text;
+      try {
+        saveVFS(vfs);
+      } catch (err) {
+        return `Xəta: fayl yadda saxlanılmadı (yaddaş dolu ola bilər): ${err.message}`;
+      }
+      return `Uğurla yazıldı: ${name} (${text.length} simvol)`;
     }
   },
   {
@@ -63,9 +92,10 @@ export const fsTools = [
       }
     },
     execute: async ({ filename }) => {
+      const name = cleanName(filename);
       const vfs = getVFS();
-      return vfs[filename] !== undefined
-        ? vfs[filename]
+      return name && hasOwn(vfs, name)
+        ? vfs[name]
         : `Xəta: '${filename}' adlı fayl tapılmadı.`;
     }
   },
@@ -85,11 +115,16 @@ export const fsTools = [
       }
     },
     execute: async ({ filename }) => {
+      const name = cleanName(filename);
       const vfs = getVFS();
-      if (vfs[filename] === undefined) return `Xəta: '${filename}' tapılmadı.`;
-      delete vfs[filename];
-      saveVFS(vfs);
-      return `Silindi: ${filename}`;
+      if (!name || !hasOwn(vfs, name)) return `Xəta: '${filename}' tapılmadı.`;
+      delete vfs[name];
+      try {
+        saveVFS(vfs);
+      } catch (err) {
+        return `Xəta: silmə yadda saxlanılmadı: ${err.message}`;
+      }
+      return `Silindi: ${name}`;
     }
   }
 ];

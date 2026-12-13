@@ -10,5 +10,9 @@ export function getToolDefinitions() {
 export async function runTool(name, args) {
   const tool = allTools.find((t) => t.definition.function.name === name);
   if (!tool) return `Xəta: '${name}' adlı tool tapılmadı.`;
-  return await tool.execute(args || {});
+  try {
+    return await tool.execute(args || {});
+  } catch (err) {
+    return `Tool xətası (${name}): ${err.message}`;
+  }
 }
